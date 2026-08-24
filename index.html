@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS G30 Workspace</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        
+        /* Utility classes for active states */
+        .tab-active {
+            background-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            font-weight: 600;
+        }
+        .tab-inactive {
+            font-weight: 400;
+        }
+        .tab-inactive:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Dynamic Theme Variables */
+        :root {
+            --theme-color: #a55e9d;
+            --theme-hover: #8e4c86;
+        }
+        
+        /* Overriding hardcoded Tailwind classes for dynamic theming */
+        .bg-\[\#a55e9d\] { background-color: var(--theme-color) !important; transition: background-color 0.3s; }
+        .text-\[\#a55e9d\] { color: var(--theme-color) !important; transition: color 0.3s; }
+        .border-\[\#a55e9d\] { border-color: var(--theme-color) !important; transition: border-color 0.3s; }
+        .hover\:bg-\[\#8e4c86\]:hover { background-color: var(--theme-hover) !important; transition: background-color 0.3s; }
+        .focus\:ring-\[\#a55e9d\]:focus { --tw-ring-color: var(--theme-color) !important; }
+        .focus\:border-\[\#a55e9d\]:focus { border-color: var(--theme-color) !important; }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 font-sans text-gray-800 flex flex-col md:flex-row">
+
+    <!-- Sidebar -->
+    <div class="w-full md:w-64 bg-[#a55e9d] text-white flex flex-col shadow-lg z-10 md:min-h-screen">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold tracking-tight mb-3">CS G30 Workspace</h1>
+            <div class="space-y-3">
+                <select id="csNameSelect" onchange="updateTheme()" class="w-full bg-white/20 border border-white/30 text-white text-sm rounded-lg px-3 py-2 outline-none focus:bg-white/30 cursor-pointer transition-colors">
+                    <option value="Beatriz" class="text-gray-800">Beatriz</option>
+                    <option value="Giovanna" class="text-gray-800">Giovanna</option>
+                    <option value="Karine" class="text-gray-800">Karine</option>
+                </select>
+                <input type="date" id="dateSelect" onchange="updateReportsIfActive()" class="w-full bg-white/20 border border-white/30 text-white text-sm rounded-lg px-3 py-2 outline-none focus:bg-white/30 [color-scheme:dark] transition-colors">
+            </div>
+        </div>
+        
+        <nav class="flex-1 px-4 space-y-2 pb-6">
+            <button onclick="switchTab('planner')" id="btn-planner" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-active">
+                <i data-lucide="calendar" class="w-5 h-5"></i>
+                Agenda & Contatos
+            </button>
+            
+            <button onclick="switchTab('pending')" id="btn-pending" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive relative">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+                Pendências
+                <span id="pendingBadge" class="hidden ml-auto bg-pink-500 text-xs py-0.5 px-2 rounded-full">0</span>
+            </button>
+
+            <button onclick="switchTab('report')" id="btn-report" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+                Relatório do Dia
+            </button>
+
+            <button onclick="switchTab('report-g30')" id="btn-report-g30" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive">
+                <i data-lucide="credit-card" class="w-5 h-5"></i>
+                Relatório G30 Pay
+            </button>
+            <button onclick="switchTab('report-imersao')" id="btn-report-imersao" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+                Imersão G30
+            </button>
+            <button onclick="switchTab('report-workshop')" id="btn-report-workshop" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                Workshop
+            </button>
+            <button onclick="switchTab('cross-sell')" id="btn-cross-sell" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive">
+                <i data-lucide="trending-up" class="w-5 h-5"></i>
+                Cross-Sell
+            </button>
+            <button onclick="switchTab('renovacao')" id="btn-renovacao" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive">
+                <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                Renovação
+            </button>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 overflow-auto bg-gray-100 p-4 md:p-8 relative">
+        
+        <!-- Notification Toast -->
+        <div id="toast" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform transition-transform duration-300 translate-y-[-150%] opacity-0 z-50 flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+            <span id="toastMessage">Sucesso!</span>
+        </div>
+
+        <!-- Tab: Planner -->
+        <div id="tab-planner" class="max-w-6xl mx-auto space-y-6 block">
+            <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Agenda do Dia</h2>
+                    <p class="text-gray-500">Registre seus contatos dentro dos blocos de horário.</p>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Left Column: Schedule Blocks -->
+                <div class="lg:col-span-1 space-y-4">
+                    <h3 class="font-semibold text-lg text-gray-700 mb-4 border-b pb-2">Blocos de Horário</h3>
+                    <div id="scheduleContainer" class="space-y-4">
+                        <!-- Blocks will be injected here via JS -->
+                    </div>
+                </div>
+
+                <!-- Right Column: Interaction Form & List -->
+                <div class="lg:col-span-2 space-y-6">
+                    
+                    <!-- Add New Interaction Form -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <h3 class="font-semibold text-lg text-gray-800 flex items-center gap-2 mb-4">
+                            <i data-lucide="phone-call" class="w-5 h-5 text-[#a55e9d]"></i>
+                            Registrar Novo Contato
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">ID da Loja</label>
+                                <input type="text" id="inputLojaId" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none" placeholder="Ex: 44769">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Objetivo</label>
+                                <select id="inputObjective" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none bg-white">
+                                    <!-- Options injected via JS -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Atendeu?</label>
+                                <select id="inputAnswered" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none bg-white">
+                                    <option value="true">Sim</option>
+                                    <option value="false">Não</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Sucesso?</label>
+                                <select id="inputSuccess" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none bg-white">
+                                    <option value="false">Não</option>
+                                    <option value="true">Sim</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Resultado / Próximo Passo</label>
+                            <textarea id="inputNotes" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none" rows="2" placeholder="Ex: Disse que nunca recebeu a maquininha, vou verificar..."></textarea>
+                        </div>
+
+                        <button onclick="handleAddInteraction()" id="btnAddInteraction" class="w-full flex items-center justify-center gap-2 bg-[#a55e9d] hover:bg-[#8e4c86] text-white py-2 px-4 rounded-lg font-medium transition-colors opacity-50 cursor-not-allowed" disabled>
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Adicionar Registro
+                        </button>
+                    </div>
+
+                    <!-- List of Interactions -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"> 
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold text-lg text-gray-800 flex items-center gap-2">
+                                <i data-lucide="store" class="w-5 h-5 text-[#a55e9d]"></i>
+                                Lojas Contatadas Hoje
+                            </h3>
+                            <span id="totalInteractionsBadge" class="bg-gray-100 text-gray-600 text-xs font-bold py-1 px-3 rounded-full">
+                                Total: 0
+                            </span>
+                        </div>
+
+                        <div id="interactionsEmptyState" class="text-center py-8 text-gray-400">
+                            <i data-lucide="activity" class="w-12 h-12 mx-auto mb-2 opacity-20"></i>
+                            <p>Nenhum contato registrado ainda hoje.</p>
+                        </div>
+
+                        <div id="interactionsTableContainer" class="hidden overflow-x-auto">
+                            <table class="w-full text-left text-sm text-gray-600">
+                                <thead class="bg-gray-50 text-gray-700 text-xs uppercase font-semibold">
+                                    <tr>
+                                        <th class="px-4 py-3 rounded-tl-lg">Loja</th>
+                                        <th class="px-4 py-3">Objetivo</th>
+                                        <th class="px-4 py-3 text-center">Status</th>
+                                        <th class="px-4 py-3">Resultado</th>
+                                        <th class="px-4 py-3 rounded-tr-lg"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="interactionsTableBody" class="divide-y divide-gray-100">
+                                    <!-- Rows injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Pending Tasks -->
+        <div id="tab-pending" class="max-w-3xl mx-auto hidden">
+            <header class="mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Pendências e Anotações</h2>
+                <p class="text-gray-500">Coisas de outros horários que precisam ser resolvidas depois.</p>
+            </header>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-6">
+                <div class="flex gap-2">
+                    <input type="text" id="inputNewTask" class="flex-1 rounded-lg border-gray-300 border p-3 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none" placeholder="Adicionar nova pendência...">
+                    <button onclick="handleAddTask()" class="bg-[#a55e9d] hover:bg-[#8e4c86] text-white py-3 px-6 rounded-lg font-medium transition-colors">
+                        Adicionar
+                    </button>
+                </div>
+            </div>
+
+            <div id="tasksEmptyState" class="text-center py-12 text-gray-400 bg-white rounded-2xl border border-dashed border-gray-300">
+                <i data-lucide="check-circle" class="w-12 h-12 mx-auto mb-2 opacity-20"></i>
+                <p>Tudo limpo! Nenhuma pendência no momento.</p>
+            </div>
+
+            <div id="tasksList" class="space-y-3">
+                <!-- Tasks injected via JS -->
+            </div>
+        </div>
+
+        <!-- Tab: Daily Report -->
+        <div id="tab-report" class="max-w-3xl mx-auto hidden">
+            <header class="mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Relatório de Fim de Dia</h2>
+                    <p class="text-gray-500">Pronto para copiar e colar.</p>
+                </div>
+                <button onclick="copyReportToClipboard()" class="flex items-center gap-2 bg-[#a55e9d] hover:bg-[#8e4c86] text-white py-2 px-4 rounded-lg font-medium transition-colors shadow-sm">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Copiar Relatório
+                </button>
+            </header>
+
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-200 font-mono text-sm leading-relaxed whitespace-pre-wrap" id="reportContentArea">
+                <!-- Report content injected via JS -->
+            </div>
+        </div>
+
+        <!-- Tab: G30 Pay Report -->
+        <div id="tab-report-g30" class="max-w-3xl mx-auto hidden">
+            <header class="mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Relatório Específico: G30 Pay</h2>
+                    <p class="text-gray-500">Dados filtrados apenas para objetivo G30 Pay.</p>
+                </div>
+                <button onclick="copySpecificReportToClipboard('G30 Pay')" class="flex items-center gap-2 bg-[#a55e9d] hover:bg-[#8e4c86] text-white py-2 px-4 rounded-lg font-medium transition-colors shadow-sm">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Copiar Relatório
+                </button>
+            </header>
+
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-200 font-mono text-sm leading-relaxed whitespace-pre-wrap" id="g30ReportContentArea">
+                <!-- G30 Report content injected via JS -->
+            </div>
+        </div>
+
+        <!-- Tab: Imersão G30 Report -->
+        <div id="tab-report-imersao" class="max-w-3xl mx-auto hidden">
+            <header class="mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Relatório Específico: Imersão G30</h2>
+                    <p class="text-gray-500">Dados filtrados apenas para objetivo Imersão G30.</p>
+                </div>
+                <button onclick="copySpecificReportToClipboard('Imersão G30')" class="flex items-center gap-2 bg-[#a55e9d] hover:bg-[#8e4c86] text-white py-2 px-4 rounded-lg font-medium transition-colors shadow-sm">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Copiar Relatório
+                </button>
+            </header>
+
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-200 font-mono text-sm leading-relaxed whitespace-pre-wrap" id="imersaoReportContentArea">
+                <!-- Imersão Report content injected via JS -->
+            </div>
+        </div>
+
+        <!-- Tab: Workshop Report -->
+        <div id="tab-report-workshop" class="max-w-3xl mx-auto hidden">
+            <header class="mb-6 flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Relatório Específico: Workshop</h2>
+                    <p class="text-gray-500">Dados filtrados apenas para objetivo Workshop.</p>
+                </div>
+                <button onclick="copySpecificReportToClipboard('Workshop')" class="flex items-center gap-2 bg-[#a55e9d] hover:bg-[#8e4c86] text-white py-2 px-4 rounded-lg font-medium transition-colors shadow-sm">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Copiar Relatório
+                </button>
+            </header>
+
+            <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-200 font-mono text-sm leading-relaxed whitespace-pre-wrap" id="workshopReportContentArea">
+                <!-- Workshop Report content injected via JS -->
+            </div>
+        </div>
+
+        <!-- Tab: Cross-Sell -->
+        <div id="tab-cross-sell" class="max-w-6xl mx-auto hidden">
+            <header class="mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Clientes para Cross-sell</h2>
+                <p class="text-gray-500">Registre oportunidades de novos produtos ofertados na base.</p>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Add New Cross-sell Form -->
+                <div class="lg:col-span-1 space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <h3 class="font-semibold text-lg text-gray-800 flex items-center gap-2 mb-4">
+                            <i data-lucide="plus-circle" class="w-5 h-5 text-[#a55e9d]"></i>
+                            Nova Oportunidade
+                        </h3>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">ID / Nome da Loja</label>
+                            <input type="text" id="inputCrossSellLoja" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Produto Oferecido</label>
+                            <div class="space-y-3">
+                                <label class="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50 border border-transparent transition-colors">
+                                    <input type="radio" name="crossSellProduct" value="Vitrine" class="w-4 h-4 text-gray-500 focus:ring-gray-400" checked>
+                                    <span class="px-3 py-1 bg-gray-300 text-gray-800 rounded-full text-xs font-bold uppercase shadow-sm">Vitrine (Prata)</span>
+                                </label>
+                                <label class="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50 border border-transparent transition-colors">
+                                    <input type="radio" name="crossSellProduct" value="Carvoice" class="w-4 h-4 text-pink-500 focus:ring-pink-500">
+                                    <span class="px-3 py-1 bg-pink-500 text-white rounded-full text-xs font-bold uppercase shadow-sm">Carvoice (Pink)</span>
+                                </label>
+                                <label class="flex items-center gap-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50 border border-transparent transition-colors">
+                                    <input type="radio" name="crossSellProduct" value="Carchat" class="w-4 h-4 text-orange-500 focus:ring-orange-500">
+                                    <span class="px-3 py-1 bg-orange-500 text-white rounded-full text-xs font-bold uppercase shadow-sm">Carchat (Laranja)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Fase da Oferta</label>
+                                <select id="inputCrossSellPhase" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none bg-white">
+                                    <option value="Na mira">Na mira</option>
+                                    <option value="Em negociação">Em negociação</option>
+                                    <option value="Já foi oferecido">Já foi oferecido</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                                <select id="inputCrossSellStatus" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none bg-white">
+                                    <option value="Aguardando retorno">Aguardando retorno</option>
+                                    <option value="Aprovado">Aprovado</option>
+                                    <option value="Negativo">Negativo</option>
+                                    <option value="Futuro">Futuro</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Observações</label>
+                            <textarea id="inputCrossSellNotes" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none" rows="2" placeholder="Ex: Cliente demonstrou interesse..."></textarea>
+                        </div>
+
+                        <button onclick="handleAddCrossSell()" class="w-full flex items-center justify-center gap-2 bg-[#a55e9d] hover:bg-[#8e4c86] text-white py-2 px-4 rounded-lg font-medium transition-colors">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                            Adicionar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- List of Cross-sells -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 min-h-full">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold text-lg text-gray-800 flex items-center gap-2">
+                                <i data-lucide="list" class="w-5 h-5 text-[#a55e9d]"></i>
+                                Oportunidades Registradas
+                            </h3>
+                            <span id="totalCrossSellBadge" class="bg-gray-100 text-gray-600 text-xs font-bold py-1 px-3 rounded-full">
+                                Total: 0
+                            </span>
+                        </div>
+
+                        <div id="crossSellEmptyState" class="text-center py-12 text-gray-400">
+                            <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-2 opacity-20"></i>
+                            <p>Nenhuma oportunidade de cross-sell mapeada.</p>
+                        </div>
+
+                        <div id="crossSellTableContainer" class="hidden overflow-x-auto">
+                            <table class="w-full text-left text-sm text-gray-600">
+                                <thead class="bg-gray-50 text-gray-700 text-xs uppercase font-semibold">
+                                    <tr>
+                                        <th class="px-4 py-3 rounded-tl-lg">Loja</th>
+                                        <th class="px-4 py-3">Produto Oferecido</th>
+                                        <th class="px-4 py-3">Fase / Status</th>
+                                        <th class="px-4 py-3">Observações</th>
+                                        <th class="px-4 py-3 rounded-tr-lg"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="crossSellTableBody" class="divide-y divide-gray-100">
+                                    <!-- Rows injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Renovação -->
+        <div id="tab-renovacao" class="max-w-6xl mx-auto hidden">
+            <header class="mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Renovação de Contratos</h2>
+                <p class="text-gray-500">Acompanhe as renovações, datas de vencimento e feedbacks.</p>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Add New Renovacao Form -->
+                <div class="lg:col-span-1 space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <h3 class="font-semibold text-lg text-gray-800 flex items-center gap-2 mb-4">
+                            <i data-lucide="refresh-cw" class="w-5 h-5 text-[#a55e9d]"></i>
+                            Nova Renovação
+                        </h3>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">ID da Loja</label>
+                            <input type="text" id="inputRenovacaoLoja" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Data de Vencimento</label>
+                            <input type="date" id="inputRenovacaoDate" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none [color-scheme:light]">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                            <select id="inputRenovacaoStatus" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none bg-white">
+                                <option value="Em negociação">Em negociação</option>
+                                <option value="Nutrição">Nutrição</option>
+                                <option value="Aprovado">Aprovado</option>
+                                <option value="Perdido">Perdido</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Observações e Feedbacks</label>
+                            <textarea id="inputRenovacaoNotes" class="w-full rounded-lg border-gray-300 border p-2 focus:ring-[#a55e9d] focus:border-[#a55e9d] outline-none" rows="3" placeholder="Ex: Cliente pediu desconto..."></textarea>
+                        </div>
+
+                        <button onclick="handleAddRenovacao()" class="w-full flex items-center justify-center gap-2 bg-[#a55e9d] hover:bg-[#8e4c86] text-white py-2 px-4 rounded-lg font-medium transition-colors">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                            Adicionar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- List of Renovacoes -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 min-h-full">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold text-lg text-gray-800 flex items-center gap-2">
+                                <i data-lucide="list" class="w-5 h-5 text-[#a55e9d]"></i>
+                                Renovações Mapeadas
+                            </h3>
+                            <span id="totalRenovacaoBadge" class="bg-gray-100 text-gray-600 text-xs font-bold py-1 px-3 rounded-full">
+                                Total: 0
+                            </span>
+                        </div>
+
+                        <div id="renovacaoEmptyState" class="text-center py-12 text-gray-400">
+                            <i data-lucide="folder-open" class="w-12 h-12 mx-auto mb-2 opacity-20"></i>
+                            <p>Nenhuma renovação registrada ainda.</p>
+                        </div>
+
+                        <div id="renovacaoTableContainer" class="hidden overflow-x-auto">
+                            <table class="w-full text-left text-sm text-gray-600">
+                                <thead class="bg-gray-50 text-gray-700 text-xs uppercase font-semibold">
+                                    <tr>
+                                        <th class="px-4 py-3 rounded-tl-lg">Loja</th>
+                                        <th class="px-4 py-3">Vencimento</th>
+                                        <th class="px-4 py-3 text-center">Status</th>
+                                        <th class="px-4 py-3">Observações</th>
+                                        <th class="px-4 py-3 rounded-tr-lg"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="renovacaoTableBody" class="divide-y divide-gray-100">
+                                    <!-- Rows injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Configuration
+        const initialSchedule = [
+            { id: '1', time: '08:30 - 10:30', title: 'G30 Pay', type: 'block' },
+            { id: '2', time: '10:30', title: 'Contatos ativos', type: 'milestone' },
+            { id: '3', time: '11:00 - 12:00', title: 'Imersão G30 / Missão descongelamento', type: 'block' },
+            { id: '4', time: '12:00 - 13:00', title: 'Almoço', type: 'break' },
+            { id: '5', time: '13:00 - 13:30', title: 'Contato reativo | Solicitações', type: 'block' },
+            { id: '6', time: '13:30', title: 'POV do Dia', type: 'milestone' },
+            { id: '7', time: '13:45 - 14:45', title: 'Espaço reservado para reuniões / Análise de base', type: 'block' },
+            { id: '8', time: '14:45 - 15:45', title: 'G30 Pay', type: 'block' },
+            { id: '9', time: '15:45 - 16:30', title: 'CRM', type: 'block' },
+            { id: '10', time: '16:30', title: 'Encerramento das janelas', type: 'milestone' },
+        ];
+
+        const callObjectives = [
+            'Imersão G30',
+            'Operação Descongelamento',
+            'Acompanhamento/CS',
+            'G30 Pay',
+            'Workshop',
+            'Kick-off/Onboarding',
+            'Renovação/Expansão',
+            'Outros'
+        ];
+
+        // State Variables
+        let activeTab = 'planner';
+        let interactions = [];
+        let pendingTasks = [];
+        let crossSells = [];
+        let renovacoes = [];
+
+        // DOM Elements
+        const DOM = {
+            scheduleContainer: document.getElementById('scheduleContainer'),
+            objectiveSelect: document.getElementById('inputObjective'),
+            lojaInput: document.getElementById('inputLojaId'),
+            btnAddInteraction: document.getElementById('btnAddInteraction'),
+            inputAnswered: document.getElementById('inputAnswered'),
+            inputSuccess: document.getElementById('inputSuccess'),
+            inputNotes: document.getElementById('inputNotes'),
+            interactionsTableBody: document.getElementById('interactionsTableBody'),
+            interactionsEmptyState: document.getElementById('interactionsEmptyState'),
+            interactionsTableContainer: document.getElementById('interactionsTableContainer'),
+            totalInteractionsBadge: document.getElementById('totalInteractionsBadge'),
+            inputNewTask: document.getElementById('inputNewTask'),
+            tasksList: document.getElementById('tasksList'),
+            tasksEmptyState: document.getElementById('tasksEmptyState'),
+            pendingBadge: document.getElementById('pendingBadge'),
+            reportContentArea: document.getElementById('reportContentArea'),
+            g30ReportContentArea: document.getElementById('g30ReportContentArea'),
+            imersaoReportContentArea: document.getElementById('imersaoReportContentArea'),
+            workshopReportContentArea: document.getElementById('workshopReportContentArea'),
+            toast: document.getElementById('toast'),
+            toastMessage: document.getElementById('toastMessage'),
+            
+            // Cross-sell Elements
+            inputCrossSellLoja: document.getElementById('inputCrossSellLoja'),
+            inputCrossSellPhase: document.getElementById('inputCrossSellPhase'),
+            inputCrossSellStatus: document.getElementById('inputCrossSellStatus'),
+            inputCrossSellNotes: document.getElementById('inputCrossSellNotes'),
+            crossSellTableBody: document.getElementById('crossSellTableBody'),
+            crossSellEmptyState: document.getElementById('crossSellEmptyState'),
+            crossSellTableContainer: document.getElementById('crossSellTableContainer'),
+            totalCrossSellBadge: document.getElementById('totalCrossSellBadge'),
+            
+            // Renovacao Elements
+            inputRenovacaoLoja: document.getElementById('inputRenovacaoLoja'),
+            inputRenovacaoDate: document.getElementById('inputRenovacaoDate'),
+            inputRenovacaoStatus: document.getElementById('inputRenovacaoStatus'),
+            inputRenovacaoNotes: document.getElementById('inputRenovacaoNotes'),
+            renovacaoTableBody: document.getElementById('renovacaoTableBody'),
+            renovacaoEmptyState: document.getElementById('renovacaoEmptyState'),
+            renovacaoTableContainer: document.getElementById('renovacaoTableContainer'),
+            totalRenovacaoBadge: document.getElementById('totalRenovacaoBadge')
+        };
+
+        // Format Date Helper
+        function getFormattedDate() {
+            const dateVal = document.getElementById('dateSelect').value;
+            if (!dateVal) return '';
+            const parts = dateVal.split('-');
+            return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateVal;
+        }
+
+        // Get CS Name Helper
+        function getCSName() {
+            return document.getElementById('csNameSelect').value;
+        }
+
+        // Theme Definitions
+        const themes = {
+            'Beatriz': { color: '#a55e9d', hover: '#8e4c86' }, // Lilás
+            'Giovanna': { color: '#ec4899', hover: '#db2777' }, // Rosa (Pink 500)
+            'Karine': { color: '#38bdf8', hover: '#0284c7' }    // Azul bebê (Sky 400)
+        };
+
+        function updateTheme() {
+            const name = getCSName();
+            const theme = themes[name] || themes['Beatriz'];
+            document.documentElement.style.setProperty('--theme-color', theme.color);
+            document.documentElement.style.setProperty('--theme-hover', theme.hover);
+            
+            // Controle de aba G30 Pay por usuário
+            const g30Btn = document.getElementById('btn-report-g30');
+            if (name === 'Giovanna' || name === 'Karine') {
+                g30Btn.classList.remove('flex');
+                g30Btn.classList.add('hidden');
+                
+                // Se o usuário estiver na aba do relatório e ele desaparecer, redireciona pro planner
+                if (activeTab === 'report-g30') {
+                    switchTab('planner');
+                }
+            } else {
+                g30Btn.classList.remove('hidden');
+                g30Btn.classList.add('flex');
+            }
+
+            updateReportsIfActive();
+        }
+
+        function updateReportsIfActive() {
+            if (activeTab === 'report') renderDailyReport();
+            if (activeTab === 'report-g30') renderSpecificReport('G30 Pay', DOM.g30ReportContentArea);
+            if (activeTab === 'report-imersao') renderSpecificReport('Imersão G30', DOM.imersaoReportContentArea);
+            if (activeTab === 'report-workshop') renderSpecificReport('Workshop', DOM.workshopReportContentArea);
+        }
+
+        // Initialize App
+        function init() {
+            // Set today's date in input
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            document.getElementById('dateSelect').value = `${yyyy}-${mm}-${dd}`;
+            
+            updateTheme(); // apply initial theme
+            
+            renderSchedule();
+            populateObjectives();
+            setupEventListeners();
+            lucide.createIcons(); // Initialize icons
+            updateInteractionsUI();
+            updateTasksUI();
+            updateCrossSellUI();
+            updateRenovacaoUI();
+        }
+
+        // Render Schedule Blocks
+        function renderSchedule() {
+            DOM.scheduleContainer.innerHTML = initialSchedule.map(block => {
+                let borderClass = 'border-gray-400 bg-gray-50';
+                if (block.type === 'block') borderClass = 'border-[#a55e9d]';
+                else if (block.type === 'break') borderClass = 'border-pink-200 bg-pink-50';
+                
+                const titleClass = block.type === 'milestone' ? 'text-sm' : 'text-base';
+
+                return `
+                    <div class="p-4 rounded-xl border-l-4 shadow-sm bg-white transition-all ${borderClass}">
+                        <div class="text-xs font-bold text-gray-500 mb-1">${block.time}</div>
+                        <div class="font-medium ${titleClass}">
+                            ${block.title}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Populate Objectives Dropdown
+        function populateObjectives() {
+            DOM.objectiveSelect.innerHTML = callObjectives.map(obj => 
+                `<option value="${obj}" ${obj === 'G30 Pay' ? 'selected' : ''}>${obj}</option>`
+            ).join('');
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            DOM.lojaInput.addEventListener('input', (e) => {
+                const hasValue = e.target.value.trim().length > 0;
+                DOM.btnAddInteraction.disabled = !hasValue;
+                if(hasValue) {
+                    DOM.btnAddInteraction.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    DOM.btnAddInteraction.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            });
+
+            DOM.inputNewTask.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleAddTask();
+            });
+        }
+
+        // Tab Management
+        function switchTab(tabId) {
+            // Update State
+            activeTab = tabId;
+
+            // Hide all tabs
+            ['planner', 'pending', 'report', 'report-g30', 'report-imersao', 'report-workshop', 'cross-sell', 'renovacao'].forEach(id => {
+                document.getElementById(`tab-${id}`).classList.add('hidden');
+                document.getElementById(`tab-${id}`).classList.remove('block');
+                
+                // Update nav buttons styles
+                const btn = document.getElementById(`btn-${id}`);
+                btn.classList.remove('tab-active');
+                btn.classList.add('tab-inactive');
+            });
+
+            // Show active tab
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('block');
+            
+            // Update active button style
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('tab-inactive');
+
+            // Generate reports if needed
+            updateReportsIfActive();
+        }
+
+        // Add Interaction
+        function handleAddInteraction() {
+            const lojaId = DOM.lojaInput.value.trim();
+            if (!lojaId) return;
+
+            const answeredValue = DOM.inputAnswered.value === 'true';
+            const successValue = DOM.inputSuccess.value === 'true';
+
+            const newInteraction = {
+                id: Date.now().toString(),
+                lojaId: lojaId,
+                objective: DOM.objectiveSelect.value,
+                answered: answeredValue,
+                success: successValue,
+                notes: DOM.inputNotes.value.trim()
+            };
+
+            interactions.push(newInteraction);
+            
+            // Reset Form
+            DOM.lojaInput.value = '';
+            DOM.objectiveSelect.value = 'G30 Pay';
+            DOM.inputAnswered.value = 'true';
+            DOM.inputSuccess.value = 'false';
+            DOM.inputNotes.value = '';
+            
+            // Trigger input event to disable button
+            DOM.lojaInput.dispatchEvent(new Event('input'));
+            
+            updateInteractionsUI();
+            showToast('Contato registrado com sucesso!');
+        }
+
+        // Delete Interaction
+        function handleDeleteInteraction(id) {
+            interactions = interactions.filter(i => i.id !== id);
+            updateInteractionsUI();
+        }
+
+        // Update Interactions UI
+        function updateInteractionsUI() {
+            DOM.totalInteractionsBadge.textContent = `Total: ${interactions.length}`;
+
+            if (interactions.length === 0) {
+                DOM.interactionsEmptyState.classList.remove('hidden');
+                DOM.interactionsTableContainer.classList.add('hidden');
+            } else {
+                DOM.interactionsEmptyState.classList.add('hidden');
+                DOM.interactionsTableContainer.classList.remove('hidden');
+                
+                DOM.interactionsTableBody.innerHTML = interactions.map(interaction => `
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-4 py-3 font-medium text-gray-800">${interaction.lojaId}</td>
+                        <td class="px-4 py-3">${interaction.objective}</td>
+                        <td class="px-4 py-3 text-center">
+                            <div class="flex flex-col items-center gap-1 text-[10px] font-bold uppercase">
+                                <span class="px-2 py-0.5 rounded-full ${interaction.answered ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                                    At: ${interaction.answered ? 'Sim' : 'Não'}
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full ${interaction.success ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                                    Suc: ${interaction.success ? 'Sim' : 'Não'}
+                                </span>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-xs max-w-xs truncate" title="${interaction.notes}">${interaction.notes || '-'}</td>
+                        <td class="px-4 py-3 text-right">
+                            <button onclick="handleDeleteInteraction('${interaction.id}')" class="text-gray-400 hover:text-red-500 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                lucide.createIcons(); // Re-initialize icons in newly created HTML
+            }
+        }
+
+        // Add Task
+        function handleAddTask() {
+            const text = DOM.inputNewTask.value.trim();
+            if (!text) return;
+
+            pendingTasks.push({
+                id: Date.now().toString(),
+                text: text,
+                completed: false
+            });
+
+            DOM.inputNewTask.value = '';
+            updateTasksUI();
+            showToast('Pendência adicionada!');
+        }
+
+        // Toggle Task Completion
+        function toggleTaskCompletion(id) {
+            pendingTasks = pendingTasks.map(t => 
+                t.id === id ? { ...t, completed: !t.completed } : t
+            );
+            updateTasksUI();
+        }
+
+        // Update Tasks UI
+        function updateTasksUI() {
+            const incompleteCount = pendingTasks.filter(t => !t.completed).length;
+            
+            // Update Badge
+            if (incompleteCount > 0) {
+                DOM.pendingBadge.textContent = incompleteCount;
+                DOM.pendingBadge.classList.remove('hidden');
+            } else {
+                DOM.pendingBadge.classList.add('hidden');
+            }
+
+            // Update List
+            if (pendingTasks.length === 0) {
+                DOM.tasksEmptyState.classList.remove('hidden');
+                DOM.tasksList.classList.add('hidden');
+            } else {
+                DOM.tasksEmptyState.classList.add('hidden');
+                DOM.tasksList.classList.remove('hidden');
+
+                DOM.tasksList.innerHTML = pendingTasks.map(task => `
+                    <div class="flex items-center justify-between p-4 rounded-xl border transition-all ${task.completed ? 'bg-gray-50 border-gray-200' : 'bg-white border-pink-100 shadow-sm'}">
+                        <div class="flex items-center gap-3 w-full cursor-pointer" onclick="toggleTaskCompletion('${task.id}')">
+                            <button class="transition-colors ${task.completed ? 'text-green-500' : 'text-gray-300 hover:text-[#a55e9d]'}">
+                                <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            </button>
+                            <span class="text-lg ${task.completed ? 'text-gray-400 line-through' : 'text-gray-800'}">
+                                ${task.text}
+                            </span>
+                        </div>
+                    </div>
+                `).join('');
+                
+                lucide.createIcons();
+            }
+        }
+
+        function handleAddCrossSell() {
+            const lojaId = DOM.inputCrossSellLoja.value.trim();
+            if (!lojaId) return;
+
+            const selectedProductRadio = document.querySelector('input[name="crossSellProduct"]:checked');
+            const product = selectedProductRadio ? selectedProductRadio.value : 'Vitrine';
+
+            crossSells.push({
+                id: Date.now().toString(),
+                lojaId: lojaId,
+                product: product,
+                phase: DOM.inputCrossSellPhase.value,
+                status: DOM.inputCrossSellStatus.value,
+                notes: DOM.inputCrossSellNotes.value.trim()
+            });
+
+            DOM.inputCrossSellLoja.value = '';
+            DOM.inputCrossSellNotes.value = '';
+            DOM.inputCrossSellPhase.value = 'Na mira';
+            DOM.inputCrossSellStatus.value = 'Aguardando retorno';
+            
+            updateCrossSellUI();
+            showToast('Oportunidade de Cross-sell salva!');
+        }
+
+        function handleDeleteCrossSell(id) {
+            crossSells = crossSells.filter(c => c.id !== id);
+            updateCrossSellUI();
+        }
+
+        function getProductBadge(product) {
+            if (product === 'Vitrine') return '<span class="px-2 py-0.5 bg-gray-300 text-gray-800 rounded-full text-[10px] font-bold uppercase shadow-sm whitespace-nowrap">Vitrine (Prata)</span>';
+            if (product === 'Carvoice') return '<span class="px-2 py-0.5 bg-pink-500 text-white rounded-full text-[10px] font-bold uppercase shadow-sm whitespace-nowrap">Carvoice (Pink)</span>';
+            if (product === 'Carchat') return '<span class="px-2 py-0.5 bg-orange-500 text-white rounded-full text-[10px] font-bold uppercase shadow-sm whitespace-nowrap">Carchat (Laranja)</span>';
+            return product;
+        }
+
+        function getCrossSellStatusBadge(phase, status) {
+            return `
+                <div class="flex flex-col gap-1 items-start">
+                    <span class="text-[10px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded">${phase}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border border-gray-200">${status}</span>
+                </div>
+            `;
+        }
+
+        function updateCrossSellUI() {
+            DOM.totalCrossSellBadge.textContent = `Total: ${crossSells.length}`;
+
+            if (crossSells.length === 0) {
+                DOM.crossSellEmptyState.classList.remove('hidden');
+                DOM.crossSellTableContainer.classList.add('hidden');
+            } else {
+                DOM.crossSellEmptyState.classList.add('hidden');
+                DOM.crossSellTableContainer.classList.remove('hidden');
+
+                DOM.crossSellTableBody.innerHTML = crossSells.map(cs => `
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-4 py-3 font-medium text-gray-800">${cs.lojaId}</td>
+                        <td class="px-4 py-3">${getProductBadge(cs.product)}</td>
+                        <td class="px-4 py-3">${getCrossSellStatusBadge(cs.phase, cs.status)}</td>
+                        <td class="px-4 py-3 text-xs max-w-xs truncate" title="${cs.notes}">${cs.notes || '-'}</td>
+                        <td class="px-4 py-3 text-right">
+                            <button onclick="handleDeleteCrossSell('${cs.id}')" class="text-gray-400 hover:text-red-500 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                lucide.createIcons();
+            }
+        }
+
+        // --- RENOVAÇÃO ---
+
+        function handleAddRenovacao() {
+            const lojaId = DOM.inputRenovacaoLoja.value.trim();
+            if (!lojaId) return;
+
+            // Formata a data para exibir no formato brasileiro (DD/MM/AAAA)
+            let dueDate = DOM.inputRenovacaoDate.value;
+            if(dueDate) {
+                const parts = dueDate.split('-');
+                dueDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+            } else {
+                dueDate = '-';
+            }
+
+            renovacoes.push({
+                id: Date.now().toString(),
+                lojaId: lojaId,
+                dueDate: dueDate,
+                status: DOM.inputRenovacaoStatus.value,
+                notes: DOM.inputRenovacaoNotes.value.trim()
+            });
+
+            DOM.inputRenovacaoLoja.value = '';
+            DOM.inputRenovacaoDate.value = '';
+            DOM.inputRenovacaoStatus.value = 'Em negociação';
+            DOM.inputRenovacaoNotes.value = '';
+            
+            updateRenovacaoUI();
+            showToast('Renovação salva com sucesso!');
+        }
+
+        function handleDeleteRenovacao(id) {
+            renovacoes = renovacoes.filter(r => r.id !== id);
+            updateRenovacaoUI();
+        }
+
+        function getRenovacaoStatusBadge(status) {
+            if (status === 'Em negociação') return '<span class="px-2 py-0.5 bg-blue-500 text-white rounded-full text-[10px] font-bold uppercase shadow-sm whitespace-nowrap">Em negociação</span>';
+            if (status === 'Nutrição') return '<span class="px-2 py-0.5 bg-green-200 text-green-800 rounded-full text-[10px] font-bold uppercase shadow-sm whitespace-nowrap">Nutrição</span>';
+            if (status === 'Aprovado') return '<span class="px-2 py-0.5 bg-green-500 text-white rounded-full text-[10px] font-bold uppercase shadow-sm whitespace-nowrap">Aprovado</span>';
+            if (status === 'Perdido') return '<span class="px-2 py-0.5 bg-red-500 text-white rounded-full text-[10px] font-bold uppercase shadow-sm whitespace-nowrap">Perdido</span>';
+            return status;
+        }
+
+        function updateRenovacaoUI() {
+            DOM.totalRenovacaoBadge.textContent = `Total: ${renovacoes.length}`;
+
+            if (renovacoes.length === 0) {
+                DOM.renovacaoEmptyState.classList.remove('hidden');
+                DOM.renovacaoTableContainer.classList.add('hidden');
+            } else {
+                DOM.renovacaoEmptyState.classList.add('hidden');
+                DOM.renovacaoTableContainer.classList.remove('hidden');
+
+                DOM.renovacaoTableBody.innerHTML = renovacoes.map(r => `
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-4 py-3 font-medium text-gray-800">${r.lojaId}</td>
+                        <td class="px-4 py-3 text-sm">${r.dueDate}</td>
+                        <td class="px-4 py-3 text-center">${getRenovacaoStatusBadge(r.status)}</td>
+                        <td class="px-4 py-3 text-xs max-w-xs truncate" title="${r.notes}">${r.notes || '-'}</td>
+                        <td class="px-4 py-3 text-right">
+                            <button onclick="handleDeleteRenovacao('${r.id}')" class="text-gray-400 hover:text-red-500 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+                lucide.createIcons();
+            }
+        }
+
+        // Calculate Stats Helper
+        function getReportStats() {
+            const stats = {
+                totalCalls: interactions.length,
+                successCalls: interactions.filter(i => i.success).length,
+                answeredCalls: interactions.filter(i => i.answered).length,
+                objectivesCount: {}
+            };
+
+            callObjectives.forEach(obj => {
+                stats.objectivesCount[obj] = interactions.filter(i => i.objective === obj).length;
+            });
+
+            return stats;
+        }
+
+        // Generate Main Report HTML & Text
+        function generateMainReportData() {
+            const stats = getReportStats();
+            const currentCs = getCSName();
+            const currentDate = getFormattedDate();
+                        
+            // Text version for clipboard
+            let text = `RELATÓRIO DIÁRIO – CS G30\n`;
+            text += `CS: ${currentCs}\n`;
+            text += `Data: ${currentDate}\n\n`;
+            text += `Ligações realizadas\n`;
+            text += `Total de ligações realizadas no dia: ${stats.totalCalls}\n`;
+            text += `Sucesso das ligações: ${stats.successCalls}\n\n`;
+            text += `Objetivos das ligações:\n`;
+            
+            callObjectives.forEach(obj => {
+                text += `- ${obj}: ${stats.objectivesCount[obj]} ligações\n`;
+            });
+                        
+            text += `\nLojas contatadas\n`;
+            text += `Total de lojas que atenderam: ${stats.answeredCalls}\n\n`;
+            
+            text += `Loja\tObjetivo do contato\tAtendeu\tSucesso\tResultado / Próximo passo\n`;
+            interactions.forEach(i => {
+                text += `${i.lojaId}\t${i.objective}\t${i.answered ? 'SIM' : 'NÃO'}\t${i.success ? 'SIM' : 'NÃO'}\t${i.notes}\n`;
+            });
+
+            // HTML version for display
+            let html = `
+                <div class="font-bold text-lg mb-4 text-[#a55e9d]">RELATÓRIO DIÁRIO – CS G30</div>
+                <div>CS: ${currentCs}</div>
+                <div class="mb-6">Data: ${currentDate}</div>
+
+                <div class="font-bold text-base mb-2">Ligações realizadas</div>
+                <div>Total de ligações realizadas no dia: ${stats.totalCalls}</div>
+                <div class="mb-4">Sucesso das ligações: ${stats.successCalls}</div>
+
+                <div class="font-bold mb-2">Objetivos das ligações:</div>
+                <ul class="list-disc pl-5 mb-6">
+                    ${callObjectives.map(obj => `<li>${obj}: ${stats.objectivesCount[obj]} ligações</li>`).join('')}
+                </ul>
+
+                <div class="font-bold text-base mb-2">Lojas contatadas</div>
+                <div class="mb-4">Total de lojas que atenderam: ${stats.answeredCalls}</div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left mt-2 border-t border-gray-200">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="py-2 pr-4 font-semibold">Loja</th>
+                                <th class="py-2 pr-4 font-semibold">Objetivo do contato</th>
+                                <th class="py-2 pr-4 font-semibold">Atendeu</th>
+                                <th class="py-2 pr-4 font-semibold">Sucesso</th>
+                                <th class="py-2 font-semibold">Resultado / Próximo passo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${interactions.length > 0 ? interactions.map(i => `
+                                <tr class="border-b border-gray-100 last:border-0">
+                                    <td class="py-2 pr-4">${i.lojaId}</td>
+                                    <td class="py-2 pr-4">${i.objective}</td>
+                                    <td class="py-2 pr-4">${i.answered ? 'SIM' : 'NÃO'}</td>
+                                    <td class="py-2 pr-4">${i.success ? 'SIM' : 'NÃO'}</td>
+                                    <td class="py-2">${i.notes}</td>
+                                </tr>
+                            `).join('') : `
+                                <tr>
+                                    <td colSpan="5" class="py-4 text-gray-400 italic">Nenhum registro para exibir.</td>
+                                </tr>
+                            `}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            return { text, html };
+        }
+
+        // Render Main Report
+        function renderDailyReport() {
+            const data = generateMainReportData();
+            DOM.reportContentArea.innerHTML = data.html;
+        }
+
+        // Generate Specific Report HTML & Text
+        function generateSpecificReportData(objectiveTitle) {
+            const specificInteractions = interactions.filter(i => i.objective === objectiveTitle);
+            const answeredCount = specificInteractions.filter(i => i.answered).length;
+            const successCount = specificInteractions.filter(i => i.success).length;
+            const currentCs = getCSName();
+            const currentDate = getFormattedDate();
+
+            // Text version for clipboard
+            let text = `RELATÓRIO ESPECÍFICO – ${objectiveTitle.toUpperCase()}\n`;
+            text += `CS: ${currentCs}\n`;
+            text += `Data: ${currentDate}\n\n`;
+            text += `Total de ligações ${objectiveTitle}: ${specificInteractions.length}\n`;
+            text += `Atendimentos: ${answeredCount}\n`;
+            text += `Sucesso das ligações ${objectiveTitle}: ${successCount}\n\n`;
+            
+            text += `Loja\tAtendeu\tSucesso\tResultado / Próximo passo\n`;
+            specificInteractions.forEach(i => {
+                text += `${i.lojaId}\t${i.answered ? 'SIM' : 'NÃO'}\t${i.success ? 'SIM' : 'NÃO'}\t${i.notes}\n`;
+            });
+
+            // HTML version for display
+            let html = `
+                <div class="font-bold text-lg mb-4 text-[#a55e9d]">RELATÓRIO ESPECÍFICO – ${objectiveTitle.toUpperCase()}</div>
+                <div>CS: ${currentCs}</div>
+                <div class="mb-6">Data: ${currentDate}</div>
+
+                <div class="font-bold text-base mb-2">Resumo ${objectiveTitle}</div>
+                <div>Total de ligações: ${specificInteractions.length}</div>
+                <div>Atendimentos: ${answeredCount}</div>
+                <div class="mb-6">Sucesso: ${successCount}</div>
+
+                <div class="font-bold text-base mb-2">Detalhamento das Lojas</div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left mt-2 border-t border-gray-200">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="py-2 pr-4 font-semibold">Loja</th>
+                                <th class="py-2 pr-4 font-semibold">Atendeu</th>
+                                <th class="py-2 pr-4 font-semibold">Sucesso</th>
+                                <th class="py-2 font-semibold">Resultado / Próximo passo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${specificInteractions.length > 0 ? specificInteractions.map(i => `
+                                <tr class="border-b border-gray-100 last:border-0">
+                                    <td class="py-2 pr-4">${i.lojaId}</td>
+                                    <td class="py-2 pr-4">${i.answered ? 'SIM' : 'NÃO'}</td>
+                                    <td class="py-2 pr-4">${i.success ? 'SIM' : 'NÃO'}</td>
+                                    <td class="py-2">${i.notes}</td>
+                                </tr>
+                            `).join('') : `
+                                <tr>
+                                    <td colSpan="4" class="py-4 text-gray-400 italic">Nenhum registro de ${objectiveTitle} hoje.</td>
+                                </tr>
+                            `}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            return { text, html };
+        }
+
+        // Render Specific Report Generic
+        function renderSpecificReport(objectiveTitle, containerEl) {
+            const data = generateSpecificReportData(objectiveTitle);
+            containerEl.innerHTML = data.html;
+        }
+
+        // Copy functionality helper
+        function copyToClipboard(text, successMessage) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMessage);
+            } catch (err) {
+                console.error('Failed to copy', err);
+                showToast('Falha ao copiar.');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Copy Main Report
+        function copyReportToClipboard() {
+            const data = generateMainReportData();
+            copyToClipboard(data.text, 'Relatório copiado para a área de transferência!');
+        }
+
+        // Copy Specific Report Generic
+        function copySpecificReportToClipboard(objectiveTitle) {
+            const data = generateSpecificReportData(objectiveTitle);
+            copyToClipboard(data.text, `Relatório ${objectiveTitle} copiado!`);
+        }
+
+        // Toast Notification System
+        let toastTimeout;
+        function showToast(message) {
+            DOM.toastMessage.textContent = message;
+            
+            // Reset state
+            DOM.toast.classList.remove('translate-y-[-150%]', 'opacity-0');
+            clearTimeout(toastTimeout);
+            
+            // Hide after 3s
+            toastTimeout = setTimeout(() => {
+                DOM.toast.classList.add('translate-y-[-150%]', 'opacity-0');
+            }, 3000);
+        }
+
+        // Boot the app
+        init();
+
+    </script>
+</body>
+</html>
